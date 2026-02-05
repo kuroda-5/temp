@@ -1,4 +1,4 @@
-﻿# ECHONET lignt の MRA の json ファイルを特定バージョンのみに変更するスクリプト
+# ECHONET lignt の MRA の json ファイルを特定バージョンのみに変更するスクリプト
 # targetVersion には、 0x82 のプロパティの値をそのまま指定する。(例: 00005101  この場合は バージョン Q のリビジョン 1 を示す)
 
 param (
@@ -65,6 +65,7 @@ if ( $null -ne $jsonContent.eoj ) {
 # json ファイル自身のバージョンチェック
 if ( ! (Test-MRAVersion -fromVersion $jsonContent.validRelease.from -toVersion $jsonContent.validRelease.to -targetVersion $targetVersion)  ) {
     Write-Host "ファイル自身のバージョンが対象外のバージョンでした"
+    exit 12
 }
 
 # 再定義用の HashTable を作成
@@ -75,10 +76,11 @@ foreach ( $key in $jsonContent.Keys ) {
         #チェック対象外の要素なのでそのまま追加する
         $newContent[$Key] = $jsonContent[$Key]
     } else {
+        #プロパティなのでチェックしながら要素を追加する
+
         # 要素追加用の配列を作成
         $newProperties = @()
 
-        #プロパティなのでチェックしながら要素を追加する
         foreach ( $elProperty in $jsonContent["elProperties"]) {
             if ( Test-MRAVersion -fromVersion $elProperty.validRelease.from -toVersion $elProperty.validRelease.to -targetVersion $targetVersion ) {
                 $newProperties += $elProperty
