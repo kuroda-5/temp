@@ -6,9 +6,6 @@ param (
     [Parameter(Mandatory)] [string]$checkVersion
 )
 
-#$inputfilePath = "D:\Temp\MRA_v1.3.1\devices\0x027D.json"
-#$checkVersion = "00005101"
-
 function Test-MRAVersion {
     # 有効範囲のバージョンの場合は $true, 無効な場合は $flase を返す
     param (
@@ -23,7 +20,6 @@ function Test-MRAVersion {
     if ( ( $targetVersion -ge $minVersion ) -and ($targetVersion -le $maxVersion) ) {
         return $true
     } else {
-#Write-Host "from : $minVersion, to : $maxVersion, target: $targetVersion" 
         return $false
     }
 }
